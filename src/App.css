@@ -44,9 +44,110 @@
   gap: 24px;
 }
 
+.mobile-topbar {
+  display: none;
+}
+
 .standings-section {
   min-width: 0;
   scroll-margin-top: 16px;
+}
+
+[data-section="fixtures"] {
+  min-width: 0;
+}
+
+.scorers-section {
+  display: none;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e2eae4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(31 65 43 / 5%);
+}
+
+.scorers-heading > span {
+  color: #328050;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.scorers-heading h2 {
+  margin: 6px 0 18px;
+  color: #193a28;
+  font-size: 26px;
+  letter-spacing: -0.05em;
+}
+
+.scorers-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scorer-row {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 4px;
+  border-top: 1px solid #edf1ed;
+}
+
+.scorer-position {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf5ef;
+  color: #267848;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.scorer-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scorer-details strong {
+  overflow: hidden;
+  color: #26352b;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scorer-details span {
+  color: #89938c;
+  font-size: 11px;
+}
+
+.scorer-goals {
+  color: #176c3e;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.scorer-goals span {
+  font-size: 10px;
+}
+
+.scorers-empty {
+  margin: 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f5f8f5;
+  color: #718076;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .stat-card {
@@ -380,25 +481,146 @@
 
 @media (max-width: 760px) {
   .app-shell {
-    width: min(100% - 36px, 640px);
-    padding-top: 28px;
+    width: 100%;
+    min-height: 100vh;
+    padding: 0 0 20px;
   }
 
-  .site-header {
-    height: 66px;
+  .mobile-topbar {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    display: flex;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 17px;
+    border-bottom: 1px solid #e3ebe5;
+    background: rgb(255 255 255 / 96%);
+    backdrop-filter: blur(12px);
   }
 
-  .brand-name {
+  .mobile-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mobile-brand strong {
+    color: #173c29;
     font-size: 17px;
+    letter-spacing: -0.04em;
   }
 
-  .brand-mark {
-    width: 30px;
-    height: 30px;
+  .mobile-brand strong span {
+    color: #328653;
+    font-weight: 600;
   }
 
-  .header-nav {
+  .mobile-brand > span {
+    color: #7c8980;
+    font-size: 10px;
+    font-weight: 650;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #e1e9e3;
+    border-radius: 11px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .mobile-menu-toggle span {
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #276e41;
+    transition: transform 140ms ease, opacity 140ms ease;
+  }
+
+  .mobile-menu-toggle-open span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-menu-toggle-open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .mobile-menu-toggle-open span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .mobile-navigation {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 12px;
+    display: flex;
+    width: min(250px, calc(100vw - 24px));
+    flex-direction: column;
+    padding: 7px;
+    border: 1px solid #e2eae4;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgb(31 65 43 / 15%);
+  }
+
+  .mobile-navigation button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #536159;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+  }
+
+  .mobile-navigation button:hover,
+  .mobile-navigation button.mobile-navigation-active {
+    background: #edf5ef;
+    color: #1d7040;
+  }
+
+  .app-main {
+    padding: 16px 12px 0;
+  }
+
+  .page-title {
     display: none;
+  }
+
+  .data-sync-status {
+    margin: 0 0 12px;
+    font-size: 11px;
+  }
+
+  .competition-layout {
+    display: block;
+  }
+
+  .competition-layout [data-section] {
+    display: none;
+  }
+
+  .competition-layout.mobile-view-standings [data-section="standings"],
+  .competition-layout.mobile-view-fixtures [data-section="fixtures"],
+  .competition-layout.mobile-view-scorers [data-section="scorers"] {
+    display: block;
+  }
+
+  .scorers-section {
+    padding: 17px 14px;
+    border-radius: 13px;
   }
 
   .season-pill {
