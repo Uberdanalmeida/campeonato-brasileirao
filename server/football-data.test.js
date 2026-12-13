@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mapCompetitionData } from './football-data.js'
+import { fetchCompetitionData, mapCompetitionData, mapScorers } from './football-data.js'
 
 test('maps official standings, fixtures, and kickoff times to Brazil time', () => {
   const data = mapCompetitionData(
@@ -57,4 +57,65 @@ test('rejects incomplete provider responses instead of serving invalid data', ()
     () => mapCompetitionData({ standings: [] }, { matches: [] }),
     /classificação ou lista de partidas ausente/,
   )
+})
+
+test('maps scorer entries with player, team, goals, and appearances', () => {
+  assert.deepEqual(
+    mapScorers({
+      scorers: [{
+        player: { id: 42, name: 'Jogador Exemplo' },
+        team: { name: 'Clube Exemplo', shortName: 'Exemplo' },
+        goals: 8,
+        playedMatches: 12,
+      }],
+    }),
+    [{
+      id: '42',
+      name: 'Jogador Exemplo',
+      teamName: 'Exemplo',
+      goals: 8,
+      playedMatches: 12,
+    }],
+  )
+})
+
+test('keeps standings and fixtures available when the scorer endpoint fails', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/scorers?')) {
+      return { ok: false, status: 403 }
+    }
+
+    const body = String(url).includes('/standings?')
+      ? {
+          standings: [{
+            type: 'TOTAL',
+            table: [{
+              position: 1,
+              team: { id: 100, name: 'Clube da Casa', shortName: 'Casa', tla: 'CAS' },
+              playedGames: 2,
+              won: 1,
+              draw: 1,
+              lost: 0,
+              points: 4,
+              goalsFor: 3,
+              goalsAgainst: 1,
+              goalDifference: 2,
+            }],
+          }],
+        }
+      : { matches: [] }
+
+    return { ok: true, json: async () => body }
+  }
+
+  try {
+    const data = await fetchCompetitionData({ token: 'test-token', season: '2026' })
+    assert.equal(data.standings.length, 1)
+    assert.deepEqual(data.fixtures, [])
+    assert.deepEqual(data.scorers, [])
+    assert.match(data.scorersWarning, /sem acesso/)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })
