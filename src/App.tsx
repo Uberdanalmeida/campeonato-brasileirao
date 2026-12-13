@@ -11,9 +11,27 @@ interface CompetitionData {
   teams: Team[]
   standings: StandingTeam[]
   fixtures: Fixture[]
+  scorers: Scorer[]
+  scorersWarning?: string | null
   stale: boolean
   warning: string | null
 }
+
+interface Scorer {
+  id: string
+  name: string
+  teamName: string
+  goals: number
+  playedMatches: number
+}
+
+type MobileSection = 'standings' | 'fixtures' | 'scorers'
+
+const mobileSections: { id: MobileSection; label: string }[] = [
+  { id: 'fixtures', label: 'Tabela de jogos' },
+  { id: 'standings', label: 'Classificação' },
+  { id: 'scorers', label: 'Artilharia' },
+]
 
 const defaultTeamColors: [string, string] = ['#536157', '#ffffff']
 const teamDisplayNames: Record<string, string> = {
@@ -67,7 +85,11 @@ function App() {
   const [liveTeams, setLiveTeams] = useState<Team[]>(teams)
   const [standings, setStandings] = useState<StandingTeam[]>(() => getStandings(teams))
   const [fixtures, setFixtures] = useState<Fixture[]>(fallbackFixtures)
+  const [scorers, setScorers] = useState<Scorer[]>([])
+  const [scorersWarning, setScorersWarning] = useState<string | null>(null)
   const [syncError, setSyncError] = useState<string | null>(null)
+  const [activeMobileSection, setActiveMobileSection] = useState<MobileSection>('standings')
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -87,6 +109,8 @@ function App() {
         setLiveTeams(data.teams.map(addTeamColors))
         setStandings(data.standings.map(addTeamColors))
         setFixtures(data.fixtures)
+        setScorers(Array.isArray(data.scorers) ? data.scorers : [])
+        setScorersWarning(data.scorersWarning ?? null)
         setSyncError(data.warning)
       } catch (error) {
         if (!active) return
@@ -105,6 +129,42 @@ function App() {
 
   return (
     <div className="app-shell">
+      <header className="mobile-topbar">
+        <button
+          className={`mobile-menu-toggle${isMobileMenuOpen ? ' mobile-menu-toggle-open' : ''}`}
+          type="button"
+          aria-label={isMobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <div className="mobile-brand">
+          <strong>Brasileirão <span>Série A</span></strong>
+          <span>{mobileSections.find(({ id }) => id === activeMobileSection)?.label}</span>
+        </div>
+        {isMobileMenuOpen && (
+          <nav className="mobile-navigation" id="mobile-navigation" aria-label="Navegação principal">
+            {mobileSections.map(({ id, label }) => (
+              <button
+                className={activeMobileSection === id ? 'mobile-navigation-active' : ''}
+                key={id}
+                type="button"
+                aria-current={activeMobileSection === id ? 'page' : undefined}
+                onClick={() => {
+                  setActiveMobileSection(id)
+                  setIsMobileMenuOpen(false)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </header>
       <main id="inicio" className="app-main">
         <h1 className="page-title">Brasileirão <span>Série A</span></h1>
         {syncError && (
@@ -112,11 +172,39 @@ function App() {
             Atualização indisponível: {syncError}
           </p>
         )}
-        <div className="competition-layout">
-          <section className="standings-section" id="classificacao">
+        <div className={`competition-layout mobile-view-${activeMobileSection}`}>
+          <section className="standings-section" id="classificacao" data-section="standings">
             <StandingsTable standings={standings} />
           </section>
-          <FixturesSection fixtures={fixtures} teams={liveTeams} />
+          <div data-section="fixtures">
+            <FixturesSection fixtures={fixtures} teams={liveTeams} />
+          </div>
+          <section className="scorers-section" id="artilharia" data-section="scorers">
+            <div className="scorers-heading">
+              <span>BRASILEIRÃO SÉRIE A</span>
+              <h2>Artilharia</h2>
+            </div>
+            {scorers.length > 0 ? (
+              <ol className="scorers-list">
+                {scorers.map((scorer, index) => (
+                  <li className="scorer-row" key={scorer.id}>
+                    <span className="scorer-position">{index + 1}</span>
+                    <div className="scorer-details">
+                      <strong>{scorer.name}</strong>
+                      <span>{scorer.teamName} · {scorer.playedMatches} jogos</span>
+                    </div>
+                    <strong className="scorer-goals">{scorer.goals}<span> gols</span></strong>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="scorers-empty" role="status">
+                {scorersWarning
+                  ? `Artilharia indisponível: ${scorersWarning}`
+                  : 'A artilharia ainda não está disponível. Tente novamente quando os dados forem atualizados.'}
+              </p>
+            )}
+          </section>
         </div>
       </main>
     </div>
