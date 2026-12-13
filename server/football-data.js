@@ -112,6 +112,30 @@ export function mapCompetitionData(standingsPayload, matchesPayload, updatedAt =
   }
 }
 
+export function mapScorers(scorersPayload) {
+  if (!Array.isArray(scorersPayload?.scorers)) {
+    throw new Error('Resposta inválida da API: lista de artilheiros ausente.')
+  }
+
+  return scorersPayload.scorers.map((scorer) => {
+    if (
+      scorer?.player?.id === undefined ||
+      !scorer.player.name ||
+      !scorer.team?.name
+    ) {
+      throw new Error('Resposta inválida da API: artilheiro sem jogador ou clube.')
+    }
+
+    return {
+      id: String(scorer.player.id),
+      name: scorer.player.name,
+      teamName: scorer.team.shortName || scorer.team.name,
+      goals: requireNumber(scorer.goals, 'scorer.goals'),
+      playedMatches: requireNumber(scorer.playedMatches, 'scorer.playedMatches'),
+    }
+  })
+}
+
 async function fetchJson(url, token) {
   const response = await fetch(url, {
     headers: { 'X-Auth-Token': token },
@@ -138,10 +162,25 @@ export async function fetchCompetitionData({ token, season }) {
   const encodedSeason = encodeURIComponent(season)
   const competitionUrl = `${API_BASE_URL}/competitions/BSA/standings?season=${encodedSeason}`
   const matchesUrl = `${API_BASE_URL}/competitions/BSA/matches?season=${encodedSeason}`
+  const scorersUrl = `${API_BASE_URL}/competitions/BSA/scorers?season=${encodedSeason}`
   const [standingsPayload, matchesPayload] = await Promise.all([
     fetchJson(competitionUrl, token),
     fetchJson(matchesUrl, token),
   ])
+  let scorers = []
+  let scorersWarning = null
 
-  return mapCompetitionData(standingsPayload, matchesPayload)
+  try {
+    scorers = mapScorers(await fetchJson(scorersUrl, token))
+  } catch (error) {
+    scorersWarning = error instanceof Error
+      ? error.message
+      : 'Falha inesperada ao carregar a artilharia.'
+  }
+
+  return {
+    ...mapCompetitionData(standingsPayload, matchesPayload),
+    scorers,
+    scorersWarning,
+  }
 }
