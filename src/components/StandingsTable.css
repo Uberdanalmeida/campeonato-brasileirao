@@ -1,8 +1,9 @@
 .table-scroll {
   overflow-x: auto;
-  border: 1px solid #e8ece8;
-  border-radius: 12px;
+  border: 1px solid #e2eae4;
+  border-radius: 15px;
   background: #fff;
+  box-shadow: 0 8px 24px rgb(31 65 43 / 5%);
   scrollbar-color: #b7c8bc #f2f5f2;
   scrollbar-width: thin;
 }
@@ -12,23 +13,27 @@
   min-width: 570px;
   table-layout: fixed;
   border-collapse: collapse;
-  color: #536159;
-  font-size: 11px;
+  color: #506056;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .standings-table thead {
-  background: #f7f9f7;
+  background: #f1f6f2;
+}
+
+.standings-table thead tr {
+  border-bottom: 2px solid #dce5de;
 }
 
 .standings-table thead th {
-  height: 38px;
-  padding: 0 4px;
-  color: #89938d;
+  height: 44px;
+  padding: 0 5px;
+  color: #78877d;
   font-size: 10px;
   font-weight: 750;
-  letter-spacing: 0.075em;
+  letter-spacing: 0.09em;
   white-space: nowrap;
 }
 
@@ -47,7 +52,7 @@
 }
 
 .standings-table th.points-heading {
-  color: #176f43;
+  color: #176c3e;
 }
 
 .standings-table th.goals-heading {
@@ -55,13 +60,13 @@
 }
 
 .standings-table tbody tr {
-  height: 43px;
-  border-top: 1px solid #edf0ed;
-  transition: background 140ms ease;
+  height: 49px;
+  border-top: 1px solid #edf1ed;
+  transition: background 150ms ease;
 }
 
-.standings-table tbody tr:hover {
-  background: #f8fbf8;
+.standings-table tbody tr > :nth-child(n + 3):nth-child(odd) {
+  background: #f7f9f7;
 }
 
 .standings-table tbody td {
@@ -71,8 +76,8 @@
 .position-cell {
   position: relative;
   padding-left: 0;
-  color: #45524a;
-  font-size: 11px;
+  color: #47574c;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -80,8 +85,8 @@
   position: absolute;
   top: 50%;
   left: 0;
-  width: 3px;
-  height: 20px;
+  width: 4px;
+  height: 23px;
   border-radius: 0 4px 4px 0;
   background: transparent;
   transform: translateY(-50%);
@@ -100,9 +105,9 @@
 }
 
 .standings-table .club-cell {
-  padding: 0 6px;
-  color: #1c2821;
-  font-size: 11px;
+  padding: 0 8px;
+  color: #203328;
+  font-size: 12px;
   font-weight: 680;
   text-align: left;
   white-space: nowrap;
@@ -110,9 +115,9 @@
 
 .club-crest {
   display: inline-flex;
-  width: 26px;
-  height: 26px;
-  margin-right: 7px;
+  width: 29px;
+  height: 29px;
+  margin-right: 9px;
   align-items: center;
   justify-content: center;
   border: 1px solid color-mix(in srgb, var(--crest-primary), white 78%);
@@ -130,13 +135,9 @@
   vertical-align: middle;
 }
 
-.club-short-name {
-  display: none;
-}
-
 .standings-table .points-cell {
-  color: #176f43;
-  font-size: 12px;
+  color: #176c3e;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -161,11 +162,11 @@
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  border: 1px solid #e8ece8;
-  border-radius: 12px;
+  border: 1px solid #e2eae4;
+  border-radius: 15px;
   background: #fff;
-  color: #77827a;
-  font-size: 13px;
+  color: #718076;
+  font-size: 14px;
 }
 
 .empty-state-icon {
@@ -174,26 +175,69 @@
 }
 
 .empty-state strong {
-  color: #26352b;
-  font-size: 15px;
+  color: #203a2b;
+  font-size: 16px;
 }
 
 @media (max-width: 760px) {
   .standings-table {
-    min-width: 650px;
-    font-size: 12px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 11px;
   }
 
+  .standings-table th.position-heading {
+    width: 27px;
+  }
+
+  .standings-table th.club-heading,
   .standings-table .club-cell {
-    width: 155px;
+    width: 42%;
   }
 
-  .club-name {
+  .standings-table th.points-heading,
+  .standings-table tbody td:nth-child(3) {
+    width: 38px;
+  }
+
+  .standings-table th:nth-child(4),
+  .standings-table tbody td:nth-child(4) {
+    width: 32px;
+  }
+
+  .standings-table th:nth-child(6),
+  .standings-table tbody td:nth-child(6),
+  .standings-table th:nth-child(7),
+  .standings-table tbody td:nth-child(7),
+  .standings-table th:nth-child(8),
+  .standings-table th:nth-child(9),
+  .standings-table tbody td:nth-child(8),
+  .standings-table tbody td:nth-child(9) {
     display: none;
   }
 
-  .club-short-name {
-    display: inline;
-    vertical-align: middle;
+  .standings-table th:nth-child(10),
+  .standings-table tbody td:nth-child(10) {
+    width: 37px;
   }
+
+  .standings-table .club-cell {
+    overflow: hidden;
+    padding: 0 5px;
+    font-size: 10px;
+    text-overflow: ellipsis;
+  }
+
+  .club-crest {
+    width: 24px;
+    height: 24px;
+    margin-right: 5px;
+    font-size: 7px;
+  }
+
+  .standings-table .points-cell {
+    font-size: 12px;
+  }
+
 }
