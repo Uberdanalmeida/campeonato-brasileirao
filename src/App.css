@@ -58,7 +58,7 @@
 }
 
 .scorers-section {
-  display: none;
+  grid-column: 1 / -1;
   min-width: 0;
   padding: 22px;
   border: 1px solid #e2eae4;
