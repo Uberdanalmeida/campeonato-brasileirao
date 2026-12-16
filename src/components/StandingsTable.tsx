@@ -58,8 +58,7 @@ export function StandingsTable({ standings }: StandingsTableProps) {
                 >
                   {team.abbreviation.slice(0, 3)}
                 </span>
-                <span className="club-name">{team.name}</span>
-                <span className="club-short-name">{team.shortName}</span>
+                <span className="club-name">{team.shortName || team.name}</span>
               </th>
               <td className="points-cell">{team.points}</td>
               <td>{team.played}</td>
