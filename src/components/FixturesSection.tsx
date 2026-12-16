@@ -53,14 +53,16 @@ function FixtureCard({ fixture, teamsById }: { fixture: Fixture; teamsById: Map<
     <article className="fixture-card">
       <div className="fixture-local">
         <span>LOCAL</span>
-        <strong>{formattedDate.shortDate}</strong>
-        <em>{formattedDate.weekday}</em>
+        <div className="fixture-date">
+          <strong>{formattedDate.shortDate}</strong>
+          <em>{formattedDate.weekday}</em>
+        </div>
         <small>{matchStatus}</small>
       </div>
-      <div className="fixture-matchup" aria-label={`${homeTeam.name} x ${awayTeam.name}`}>
-        <span>{homeTeam.abbreviation}</span>
-        <strong>{hasScore ? `${fixture.homeScore} – ${fixture.awayScore}` : 'X'}</strong>
-        <span>{awayTeam.abbreviation}</span>
+      <div className="fixture-matchup" aria-label={`${homeTeam.shortName || homeTeam.name} x ${awayTeam.shortName || awayTeam.name}`}>
+        <span>{homeTeam.shortName || homeTeam.name}</span>
+        <strong>{hasScore ? `${fixture.homeScore} x ${fixture.awayScore}` : 'X'}</strong>
+        <span>{awayTeam.shortName || awayTeam.name}</span>
       </div>
     </article>
   )
@@ -74,7 +76,16 @@ export function FixturesSection({ fixtures, teams }: FixturesSectionProps) {
   )
   const currentRound = useMemo(() => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
-    return fixtures.find((fixture) => fixture.date >= today && fixture.status !== 'FINISHED')?.round ?? rounds[0] ?? 1
+    const upcomingRound = fixtures.find(
+      (fixture) => fixture.date >= today && fixture.status !== 'FINISHED',
+    )?.round
+
+    if (upcomingRound !== undefined) {
+      return upcomingRound
+    }
+
+    // Depois do fim do campeonato, selecionar automaticamente a última rodada.
+    return rounds[rounds.length - 1] ?? 1
   }, [fixtures, rounds])
   const [selectedRound, setSelectedRound] = useState<number | null>(null)
   const activeRound = selectedRound !== null && rounds.includes(selectedRound) ? selectedRound : currentRound
@@ -112,10 +123,8 @@ export function FixturesSection({ fixtures, teams }: FixturesSectionProps) {
     <section className="fixtures-section" id="jogos">
       <div className="fixtures-heading">
         <div>
-          <div className="section-kicker">AGENDA DO CAMPEONATO</div>
           <h2>Jogos da rodada</h2>
         </div>
-        <span className="fixtures-count"><strong>{roundFixtures.length}</strong> partidas</span>
       </div>
 
       <div className="fixture-round-nav" aria-label="Navegação por rodada">
@@ -143,10 +152,6 @@ export function FixturesSection({ fixtures, teams }: FixturesSectionProps) {
         )}
       </div>
 
-      <p className="fixtures-source">
-        Atualização automática a cada 5 minutos. O plano gratuito pode atrasar os placares. Fonte:{' '}
-        <a href="https://www.football-data.org/" target="_blank" rel="noreferrer">football-data.org</a>.
-      </p>
     </section>
   )
 }
