@@ -126,10 +126,27 @@ export function mapScorers(scorersPayload) {
       throw new Error('Resposta inválida da API: artilheiro sem jogador ou clube.')
     }
 
+    const teamName = scorer.team.shortName || scorer.team.name
+    const normalizedTeamName = `${scorer.team.name || ''} ${teamName}`
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+    const displayTeamName = String(scorer.team.id) === '1768'
+      || normalizedTeamName.includes('ca paranaense')
+      || normalizedTeamName.includes('athletico')
+      && (
+        normalizedTeamName.includes('paranaense')
+        || normalizedTeamName.includes('athletico-pr')
+      )
+      || normalizedTeamName.trim() === 'paranaense'
+      || normalizedTeamName === 'ca paranaense'
+      ? 'Athletico-PR'
+      : teamName
+
     return {
       id: String(scorer.player.id),
       name: scorer.player.name,
-      teamName: scorer.team.shortName || scorer.team.name,
+      teamName: displayTeamName,
       goals: requireNumber(scorer.goals, 'scorer.goals'),
       playedMatches: requireNumber(scorer.playedMatches, 'scorer.playedMatches'),
     }
