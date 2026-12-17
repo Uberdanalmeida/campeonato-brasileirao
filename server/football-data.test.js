@@ -79,6 +79,26 @@ test('maps scorer entries with player, team, goals, and appearances', () => {
   )
 })
 
+test('shows Athletico-PR instead of Paranaense in the scorer table', () => {
+  assert.deepEqual(
+    mapScorers({
+      scorers: [{
+        player: { id: 43, name: 'Viveros' },
+        team: { id: 1768, name: 'CA Paranaense', shortName: 'Paranaense' },
+        goals: 10,
+        playedMatches: 20,
+      }],
+    }),
+    [{
+      id: '43',
+      name: 'Viveros',
+      teamName: 'Athletico-PR',
+      goals: 10,
+      playedMatches: 20,
+    }],
+  )
+})
+
 test('keeps standings and fixtures available when the scorer endpoint fails', async () => {
   const originalFetch = globalThis.fetch
   globalThis.fetch = async (url) => {
