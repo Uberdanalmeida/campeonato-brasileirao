@@ -49,6 +49,18 @@ function cleanTeamName(name: string) {
     .trim()
 }
 
+function normalizeScorerTeamName(teamName: string) {
+  const normalizedName = teamName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+  return normalizedName.includes('paranaense') ||
+    normalizedName.includes('athletico-pr')
+    ? 'Athletico-PR'
+    : teamName
+}
+
 function addTeamColors<T extends Team>(team: T): T & { colors: [string, string] } {
   const knownTeam = teams.find((item) =>
     item.abbreviation === team.abbreviation ||
@@ -109,7 +121,14 @@ function App() {
         setLiveTeams(data.teams.map(addTeamColors))
         setStandings(data.standings.map(addTeamColors))
         setFixtures(data.fixtures)
-        setScorers(Array.isArray(data.scorers) ? data.scorers : [])
+        setScorers(
+          Array.isArray(data.scorers)
+            ? data.scorers.map((scorer) => ({
+                ...scorer,
+                teamName: normalizeScorerTeamName(scorer.teamName),
+              }))
+            : [],
+        )
         setScorersWarning(data.scorersWarning ?? null)
         setSyncError(data.warning)
       } catch (error) {
