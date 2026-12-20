@@ -6,9 +6,12 @@ export interface Fixture {
   id: string
   round: number
   date: string
+  dateRangeEnd?: string
+  dateRange?: string
   time: string
   homeTeamId: string
   awayTeamId: string
+  venue?: string
   status?: string
   homeScore?: number
   awayScore?: number
