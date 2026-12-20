@@ -162,7 +162,7 @@ function App() {
           <span />
         </button>
         <div className="mobile-brand">
-          <strong>Brasileirão <span>Série A</span></strong>
+          <strong>Brasileirão <span className="title-category">Série A</span> <span className="title-year">2027</span></strong>
           <span>{mobileSections.find(({ id }) => id === activeMobileSection)?.label}</span>
         </div>
         {isMobileMenuOpen && (
@@ -185,8 +185,8 @@ function App() {
         )}
       </header>
       <main id="inicio" className="app-main">
-        <h1 className="page-title">Brasileirão <span>Série A</span></h1>
-        {syncError && (
+        <h1 className="page-title">Brasileirão <span className="title-category">Série A</span> <span className="title-year">2027</span></h1>
+        {syncError && syncError !== 'football-data.org respondeu com HTTP 404.' && (
           <p className="data-sync-status data-sync-warning" role="status">
             Atualização indisponível: {syncError}
           </p>
