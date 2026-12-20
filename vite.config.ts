@@ -9,4 +9,5 @@ export default defineConfig({
       '/api': 'http://127.0.0.1:3001',
     },
   },
+  base: '/campeonato-brasileiro/'
 })
