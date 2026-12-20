@@ -22,9 +22,15 @@
   text-align: center;
 }
 
-.page-title span {
+.page-title .title-category {
   color: #328653;
   font-weight: 600;
+}
+
+.page-title .title-year {
+  margin-left: 0.32em;
+  color: #000;
+  font-weight: 820;
 }
 
 .data-sync-status {
@@ -512,9 +518,15 @@
     letter-spacing: -0.04em;
   }
 
-  .mobile-brand strong span {
+  .mobile-brand strong .title-category {
     color: #328653;
     font-weight: 600;
+  }
+
+  .mobile-brand strong .title-year {
+    margin-left: 0.32em;
+    color: #000;
+    font-weight: 700;
   }
 
   .mobile-brand > span {
