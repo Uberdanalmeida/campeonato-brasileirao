@@ -27,6 +27,7 @@ test('maps official standings, fixtures, and kickoff times to Brazil time', () =
         matchday: 1,
         utcDate: '2026-11-25T18:30:00Z',
         status: 'FINISHED',
+        venue: 'Estádio do Clube',
         homeTeam: { id: 100 },
         awayTeam: { id: 200 },
         score: { fullTime: { home: 2, away: 1 } },
@@ -45,6 +46,7 @@ test('maps official standings, fixtures, and kickoff times to Brazil time', () =
     time: '15:30',
     homeTeamId: '100',
     awayTeamId: '200',
+    venue: 'Estádio do Clube',
     status: 'FINISHED',
     homeScore: 2,
     awayScore: 1,
@@ -57,6 +59,40 @@ test('rejects incomplete provider responses instead of serving invalid data', ()
     () => mapCompetitionData({ standings: [] }, { matches: [] }),
     /classificação ou lista de partidas ausente/,
   )
+})
+
+test('uses the home team stadium when the provider omits venue', () => {
+  const data = mapCompetitionData(
+    {
+      standings: [{
+        type: 'TOTAL',
+        table: [{
+          position: 1,
+          team: { id: 1783, name: 'CR Flamengo', shortName: 'Flamengo', tla: 'FLA' },
+          playedGames: 1,
+          won: 1,
+          draw: 0,
+          lost: 0,
+          points: 3,
+          goalsFor: 1,
+          goalsAgainst: 0,
+          goalDifference: 1,
+        }],
+      }],
+    },
+    {
+      matches: [{
+        id: 502,
+        matchday: 38,
+        utcDate: '2026-12-02T22:00:00Z',
+        status: 'SCHEDULED',
+        homeTeam: { id: 1783, name: 'CR Flamengo' },
+        awayTeam: { id: 1769, name: 'SE Palmeiras' },
+      }],
+    },
+  )
+
+  assert.equal(data.fixtures[0].venue, 'Maracanã')
 })
 
 test('maps scorer entries with player, team, goals, and appearances', () => {
