@@ -62,6 +62,29 @@ function mapStanding(row) {
   }
 }
 
+const HOME_VENUES_BY_TEAM_ID = {
+  1783: 'Maracanã',
+  1769: 'Allianz Parque',
+  1771: 'Mineirão',
+  1765: 'Maracanã',
+  1768: 'Ligga Arena',
+  1777: 'Arena Fonte Nova',
+  1766: 'Arena MRV',
+  4286: 'Estádio Cícero de Oliveira',
+  6685: 'Vila Belmiro',
+  1776: 'MorumBis',
+  1770: 'Estádio Nilton Santos',
+  4241: 'Couto Pereira',
+  1780: 'São Januário',
+  4364: 'Estádio José Maria de Campos Maia',
+  1782: 'Barradão',
+  6684: 'Beira-Rio',
+  1779: 'Neo Química Arena',
+  1767: 'Arena do Grêmio',
+  4287: 'Mangueirão',
+  1772: 'Arena Condá',
+}
+
 function mapFixture(match) {
   if (
     !match ||
@@ -78,6 +101,12 @@ function mapFixture(match) {
 
   const { date, time } = getBrazilianDateTime(match.utcDate)
   const fullTime = match.score?.fullTime
+  const apiVenue = typeof match.venue === 'string'
+    ? match.venue.trim()
+    : typeof match.venue?.name === 'string'
+      ? match.venue.name.trim()
+      : ''
+  const venue = apiVenue || HOME_VENUES_BY_TEAM_ID[match.homeTeam.id] || 'Local a confirmar'
 
   return {
     id: String(match.id),
@@ -86,6 +115,7 @@ function mapFixture(match) {
     time,
     homeTeamId: String(match.homeTeam.id),
     awayTeamId: String(match.awayTeam.id),
+    venue,
     status: match.status,
     ...(typeof fullTime?.home === 'number' ? { homeScore: fullTime.home } : {}),
     ...(typeof fullTime?.away === 'number' ? { awayScore: fullTime.away } : {}),
