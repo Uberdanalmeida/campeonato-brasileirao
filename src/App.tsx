@@ -14,7 +14,6 @@ interface CompetitionData {
   scorers: Scorer[]
   scorersWarning?: string | null
   stale: boolean
-  warning: string | null
 }
 
 interface Scorer {
@@ -99,7 +98,6 @@ function App() {
   const [fixtures, setFixtures] = useState<Fixture[]>(fallbackFixtures)
   const [scorers, setScorers] = useState<Scorer[]>([])
   const [scorersWarning, setScorersWarning] = useState<string | null>(null)
-  const [syncError, setSyncError] = useState<string | null>(null)
   const [activeMobileSection, setActiveMobileSection] = useState<MobileSection>('standings')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -130,10 +128,9 @@ function App() {
             : [],
         )
         setScorersWarning(data.scorersWarning ?? null)
-        setSyncError(data.warning)
       } catch (error) {
         if (!active) return
-        setSyncError(error instanceof Error ? error.message : 'Falha inesperada ao atualizar os dados.')
+        console.error('Falha ao atualizar os dados:', error)
       }
     }
 
@@ -186,11 +183,6 @@ function App() {
       </header>
       <main id="inicio" className="app-main">
         <h1 className="page-title">Brasileirão <span className="title-category">Série A</span> <span className="title-year">2027</span></h1>
-        {syncError && syncError !== 'football-data.org respondeu com HTTP 404.' && (
-          <p className="data-sync-status data-sync-warning" role="status">
-            Atualização indisponível: {syncError}
-          </p>
-        )}
         <div className={`competition-layout mobile-view-${activeMobileSection}`}>
           <section className="standings-section" id="classificacao" data-section="standings">
             <StandingsTable standings={standings} />
