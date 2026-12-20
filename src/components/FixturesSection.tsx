@@ -17,7 +17,14 @@ function getTeam(fixture: Fixture, side: 'home' | 'away', teamsById: Map<string,
   return team
 }
 
-function formatFixtureDate(date: string) {
+function formatFixtureDate(date: string, dateRange?: string) {
+  if (dateRange) {
+    return {
+      shortDate: dateRange,
+      weekday: 'Datas da rodada',
+    }
+  }
+
   const parsedDate = new Date(`${date}T12:00:00-03:00`)
   const weekday = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
@@ -35,7 +42,8 @@ function formatFixtureDate(date: string) {
 function FixtureCard({ fixture, teamsById }: { fixture: Fixture; teamsById: Map<string, Team> }) {
   const homeTeam = getTeam(fixture, 'home', teamsById)
   const awayTeam = getTeam(fixture, 'away', teamsById)
-  const formattedDate = formatFixtureDate(fixture.date)
+  const formattedDate = formatFixtureDate(fixture.date, fixture.dateRange)
+  const venue = fixture.venue?.trim() || 'Local a confirmar'
   const hasScore = typeof fixture.homeScore === 'number' && typeof fixture.awayScore === 'number'
   const matchStatus = fixture.status === 'IN_PLAY'
     ? 'AO VIVO'
@@ -52,7 +60,7 @@ function FixtureCard({ fixture, teamsById }: { fixture: Fixture; teamsById: Map<
   return (
     <article className="fixture-card">
       <div className="fixture-local">
-        <span>LOCAL</span>
+        <span title={venue}>{venue}</span>
         <div className="fixture-date">
           <strong>{formattedDate.shortDate}</strong>
           <em>{formattedDate.weekday}</em>
@@ -77,7 +85,7 @@ export function FixturesSection({ fixtures, teams }: FixturesSectionProps) {
   const currentRound = useMemo(() => {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
     const upcomingRound = fixtures.find(
-      (fixture) => fixture.date >= today && fixture.status !== 'FINISHED',
+      (fixture) => (fixture.dateRangeEnd ?? fixture.date) >= today && fixture.status !== 'FINISHED',
     )?.round
 
     if (upcomingRound !== undefined) {
