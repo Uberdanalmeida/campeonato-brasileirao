@@ -8,7 +8,7 @@ import { fetchCompetitionData } from './football-data.js'
 const rootDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const distributionDirectory = resolve(rootDirectory, 'dist')
 const port = Number(process.env.PORT || 3001)
-const season = process.env.FOOTBALL_DATA_SEASON || String(new Date().getFullYear())
+const season = process.env.FOOTBALL_DATA_SEASON || '2027'
 const refreshIntervalMs = 5 * 60 * 1000
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
