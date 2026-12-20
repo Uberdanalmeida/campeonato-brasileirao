@@ -131,6 +131,10 @@
   color: #1b3d2c;
   font-size: 8px;
   letter-spacing: 0.08em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fixture-local strong {
