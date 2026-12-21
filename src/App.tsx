@@ -4,6 +4,12 @@ import { StandingsTable } from './components/StandingsTable'
 import { teams } from './data/teams'
 import { fixtures as fallbackFixtures } from './data/fixtures'
 import type { Fixture, StandingTeam, Team } from './types/standings'
+import {
+  canSimulateFixture,
+  getSimulatedStandings,
+  parseScoreDraft,
+} from './utils/simulation'
+import type { ScoreDrafts, SimulatedResults } from './utils/simulation'
 import { getStandings } from './utils/standings'
 import './App.css'
 
@@ -24,12 +30,14 @@ interface Scorer {
   playedMatches: number
 }
 
-type MobileSection = 'standings' | 'fixtures' | 'scorers'
+type MobileSection = 'standings' | 'fixtures' | 'scorers' | 'simulator'
+type FixturesView = 'fixtures' | 'simulator'
 
 const mobileSections: { id: MobileSection; label: string }[] = [
   { id: 'fixtures', label: 'Tabela de jogos' },
   { id: 'standings', label: 'Classificação' },
   { id: 'scorers', label: 'Artilharia' },
+  { id: 'simulator', label: 'Simulador' },
 ]
 
 const defaultTeamColors: [string, string] = ['#536157', '#ffffff']
@@ -96,10 +104,54 @@ function App() {
   const [liveTeams, setLiveTeams] = useState<Team[]>(teams)
   const [standings, setStandings] = useState<StandingTeam[]>(() => getStandings(teams))
   const [fixtures, setFixtures] = useState<Fixture[]>(fallbackFixtures)
+  const [scoreDrafts, setScoreDrafts] = useState<ScoreDrafts>({})
+  const [fixturesView, setFixturesView] = useState<FixturesView>('fixtures')
   const [scorers, setScorers] = useState<Scorer[]>([])
   const [scorersWarning, setScorersWarning] = useState<string | null>(null)
   const [activeMobileSection, setActiveMobileSection] = useState<MobileSection>('standings')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const effectiveSimulatedResults: SimulatedResults = Object.fromEntries(
+    fixtures
+      .filter((fixture) => canSimulateFixture(fixture))
+      .flatMap((fixture) => {
+        const result = parseScoreDraft(scoreDrafts[fixture.id])
+        return result ? [[fixture.id, result]] : []
+      }),
+  )
+  const simulatedStandings = getSimulatedStandings(
+    standings,
+    fixtures,
+    effectiveSimulatedResults,
+  )
+
+  function clearRound(round: number) {
+    const fixtureIds = new Set(fixtures.filter((fixture) => fixture.round === round).map(({ id }) => id))
+    setScoreDrafts((current) =>
+      Object.fromEntries(Object.entries(current).filter(([id]) => !fixtureIds.has(id))),
+    )
+  }
+
+  function clearAllSimulations() {
+    setScoreDrafts({})
+  }
+
+  function selectSection(section: MobileSection) {
+    setActiveMobileSection(section)
+    if (section === 'fixtures' || section === 'simulator') {
+      setFixturesView(section)
+    }
+    setIsMobileMenuOpen(false)
+  }
+
+  function navigateToSection(section: MobileSection) {
+    selectSection(section)
+    const targetId = section === 'standings'
+      ? 'classificacao'
+      : section === 'scorers'
+        ? 'artilharia'
+        : 'jogos'
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => {
     let active = true
@@ -170,10 +222,7 @@ function App() {
                 key={id}
                 type="button"
                 aria-current={activeMobileSection === id ? 'page' : undefined}
-                onClick={() => {
-                  setActiveMobileSection(id)
-                  setIsMobileMenuOpen(false)
-                }}
+                onClick={() => selectSection(id)}
               >
                 {label}
               </button>
@@ -183,12 +232,51 @@ function App() {
       </header>
       <main id="inicio" className="app-main">
         <h1 className="page-title">Brasileirão <span className="title-category">Série A</span> <span className="title-year">2027</span></h1>
+        <nav className="desktop-navigation" aria-label="Navegação principal">
+          {mobileSections.map(({ id, label }) => (
+            <button
+              className={activeMobileSection === id ? 'desktop-navigation-active' : ''}
+              key={id}
+              type="button"
+              aria-current={activeMobileSection === id ? 'page' : undefined}
+              onClick={() => navigateToSection(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
         <div className={`competition-layout mobile-view-${activeMobileSection}`}>
           <section className="standings-section" id="classificacao" data-section="standings">
-            <StandingsTable standings={standings} />
+            {Object.keys(effectiveSimulatedResults).length > 0 && (
+              <p className="simulated-standings-note" role="status">
+                Classificação com resultados simulados.{' '}
+                <button type="button" onClick={clearAllSimulations}>Limpar simulações</button>
+              </p>
+            )}
+            <StandingsTable standings={simulatedStandings} />
           </section>
-          <div data-section="fixtures">
-            <FixturesSection fixtures={fixtures} teams={liveTeams} />
+          <div data-section={fixturesView}>
+            <FixturesSection
+              fixtures={fixtures}
+              teams={liveTeams}
+              view={fixturesView}
+              drafts={scoreDrafts}
+              results={effectiveSimulatedResults}
+              onScoreChange={(fixtureId, side, value) =>
+                setScoreDrafts((current) => ({
+                  ...current,
+                  [fixtureId]: {
+                    homeScore: current[fixtureId]?.homeScore ??
+                      '',
+                    awayScore: current[fixtureId]?.awayScore ??
+                      '',
+                    [side]: value,
+                  },
+                }))
+              }
+              onClearRound={clearRound}
+              onClearAll={clearAllSimulations}
+            />
           </div>
           <section className="scorers-section" id="artilharia" data-section="scorers">
             <div className="scorers-heading">
