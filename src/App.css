@@ -33,6 +33,37 @@
   font-weight: 820;
 }
 
+.desktop-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 0 22px;
+  padding: 4px;
+  border: 1px solid #e2eae4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.desktop-navigation button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #647168;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.desktop-navigation button:hover,
+.desktop-navigation button.desktop-navigation-active {
+  background: #e5f2e9;
+  color: #1d7040;
+}
+
 .data-sync-status {
   margin: -8px 0 24px;
   color: #7c8980;
@@ -57,6 +88,32 @@
 .standings-section {
   min-width: 0;
   scroll-margin-top: 16px;
+}
+
+.simulated-standings-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #d9e9dc;
+  border-radius: 9px;
+  background: #f1f8f2;
+  color: #276e41;
+  font-size: 11px;
+}
+
+.simulated-standings-note button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #276e41;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 
 [data-section="fixtures"] {
@@ -506,6 +563,10 @@
     backdrop-filter: blur(12px);
   }
 
+  .desktop-navigation {
+    display: none;
+  }
+
   .mobile-brand {
     display: flex;
     flex-direction: column;
@@ -627,6 +688,10 @@
   .competition-layout.mobile-view-standings [data-section="standings"],
   .competition-layout.mobile-view-fixtures [data-section="fixtures"],
   .competition-layout.mobile-view-scorers [data-section="scorers"] {
+    display: block;
+  }
+
+  .competition-layout.mobile-view-simulator [data-section="simulator"] {
     display: block;
   }
 
