@@ -81,6 +81,27 @@
   gap: 24px;
 }
 
+.competition-layout.mobile-view-simulator {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.competition-layout.mobile-view-simulator .standings-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.competition-layout.mobile-view-simulator [data-section="simulator"] {
+  min-height: 100%;
+}
+
+.competition-layout.mobile-view-simulator [data-section="simulator"] .fixtures-section {
+  height: 100%;
+}
+
+.competition-layout.mobile-view-simulator .table-scroll {
+  flex: 1;
+}
+
 .mobile-topbar {
   display: none;
 }
