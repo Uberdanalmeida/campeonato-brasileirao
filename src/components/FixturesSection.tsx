@@ -277,11 +277,6 @@ export function FixturesSection({
           </div>
         )}
       </div>
-      {view === 'simulator' && (
-        <p className="fixture-simulator-disclaimer">
-          Os resultados informados são cenários e não alteram os resultados oficiais.
-        </p>
-      )}
     </section>
   )
 }
