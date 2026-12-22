@@ -21,8 +21,9 @@
 }
 
 .fixtures-heading-title {
+  flex: 1;
   min-width: 0;
-  text-align: left;
+  text-align: center;
 }
 
 .fixtures-heading h2 {
@@ -296,12 +297,6 @@
 
 .fixture-official-result {
   color: #7d8981;
-  font-size: 10px;
-}
-
-.fixture-simulator-disclaimer {
-  margin: 12px 0 0;
-  color: #89938c;
   font-size: 10px;
 }
 
