@@ -40,6 +40,12 @@ const mobileSections: { id: MobileSection; label: string }[] = [
   { id: 'simulator', label: 'Simulador' },
 ]
 
+const mobileMenuSections: { id: MobileSection; label: string }[] = [
+  { id: 'fixtures', label: 'Jogos' },
+  { id: 'scorers', label: 'Artilharia' },
+  { id: 'simulator', label: 'Simulador' },
+]
+
 const defaultTeamColors: [string, string] = ['#536157', '#ffffff']
 const teamDisplayNames: Record<string, string> = {
   flamengo: 'Flamengo',
@@ -216,7 +222,7 @@ function App() {
         </div>
         {isMobileMenuOpen && (
           <nav className="mobile-navigation" id="mobile-navigation" aria-label="Navegação principal">
-            {mobileSections.map(({ id, label }) => (
+            {mobileMenuSections.map(({ id, label }) => (
               <button
                 className={activeMobileSection === id ? 'mobile-navigation-active' : ''}
                 key={id}
