@@ -42,6 +42,7 @@ const mobileSections: { id: MobileSection; label: string }[] = [
 
 const mobileMenuSections: { id: MobileSection; label: string }[] = [
   { id: 'fixtures', label: 'Jogos' },
+  { id: 'standings', label: 'Classificação' },
   { id: 'scorers', label: 'Artilharia' },
   { id: 'simulator', label: 'Simulador' },
 ]
