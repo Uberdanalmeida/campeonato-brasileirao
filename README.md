@@ -1,7 +1,4 @@
-<!--
-Imagem do projeto: salve uma captura em `docs/images/preview.png` e descomente a linha abaixo.
-![Prévia do Brasileirão Série A 2027](./docs/images/preview.png)
--->
+![Tabela-campeonato-brasileiro](/imagem/campeonato-brasileiro.jpeg)
 
 # Brasileirão Série A 2027
 
